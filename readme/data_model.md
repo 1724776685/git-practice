@@ -1,3 +1,16 @@
+::: warning
+{} 表示对象（Object）
+{
+    键: 值
+}
+[] 表示数组（Array）
+[
+  "apple",
+  "banana",
+  "cherry"
+]
+:::
+
 **正式版JSON结构**
 {
   "id": "q_1001",
