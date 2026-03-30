@@ -9,5 +9,5 @@ readme
 # 错误报告
 /report_error
 
-#数据模型
+# 数据模型
 /data_model # 数据模型
