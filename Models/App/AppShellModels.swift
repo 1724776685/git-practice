@@ -12,9 +12,15 @@ import Foundation
 /// 也便于后续根据标签做页面切换和统计。
 enum AppTab: Hashable {
     case home
-    case practice
-    case review
+    case discover
     case profile
+}
+
+/// 首页快捷入口的目标页面类型。
+/// 这样首页卡片不只是展示文案，还能明确知道点击后要进入哪种功能。
+enum HomeShortcutDestination {
+    case practiceSetup
+    case review
 }
 
 /// 首页中的快捷入口模型。
@@ -26,6 +32,7 @@ struct HomeShortcut: Identifiable {
     let title: String
     let subtitle: String
     let symbolName: String
+    let destination: HomeShortcutDestination
 }
 
 /// 练习中心里展示的练习模式。

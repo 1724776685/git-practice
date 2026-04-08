@@ -1,5 +1,5 @@
-"# My First Git Project" 
-学习Git使用，并用来开发IOS App
+"# 学练汇通"
+学练汇通是一个集学习、练习、复习和交流于一体的 iOS App 原型。
 
 readme
 

@@ -16,15 +16,29 @@ struct HomeView: View {
     /// 现在只用了 `nickname`，后面也可以扩展头像、打卡天数、学习等级等字段。
     let currentUser: LoginUser
 
+    /// 题库服务用于在首页直接展示练习相关概览数据。
+    /// 这样练习能力即使不单独放一个 tab，也能在首页完整承接。
+    private let questionBankService = QuestionBankService()
+
     /// 首页的快捷入口数据。
     /// 当前先写成本地静态数组，主要目的是先把信息结构和布局搭起来。
     /// 等后面接真实用户数据或配置接口时，可以把这里替换成动态数据源。
     private let shortcuts: [HomeShortcut] = [
-        HomeShortcut(title: "顺序练习", subtitle: "按章节稳步推进", symbolName: "list.number"),
-        HomeShortcut(title: "随机练习", subtitle: "快速检查掌握情况", symbolName: "shuffle"),
-        HomeShortcut(title: "模拟测试", subtitle: "按考试节奏答题", symbolName: "timer"),
-        HomeShortcut(title: "错题重练", subtitle: "优先巩固薄弱点", symbolName: "arrow.counterclockwise")
+        HomeShortcut(title: "开始练习", subtitle: "进入练习配置，选择顺序或随机模式", symbolName: "list.number", destination: .practiceSetup),
+        HomeShortcut(title: "随机检测", subtitle: "快速抽题，检查近期掌握情况", symbolName: "shuffle", destination: .practiceSetup),
+        HomeShortcut(title: "模拟测试", subtitle: "按考试节奏持续训练答题状态", symbolName: "timer", destination: .practiceSetup),
+        HomeShortcut(title: "错题复习", subtitle: "进入错题、收藏和解析回顾区域", symbolName: "arrow.counterclockwise", destination: .review)
     ]
+
+    /// 当前已加载题库。
+    /// 这里的数据来自本地 JSON 题库服务。
+    /// 首页本身不直接解析 JSON，而是只接收已经整理好的题目数组，
+    /// 这样页面职责会更单一。
+    @State private var questions: [QuestionItem] = []
+
+    /// 题库加载失败时的提示。
+    /// 如果本地文件丢失、结构不匹配、解析失败，都统一走这个提示。
+    @State private var questionLoadError = ""
 
     /// 首页主体使用 `NavigationStack + ScrollView`。
     /// 这是因为首页内容较多，未来还可能继续增加模块，
@@ -42,23 +56,90 @@ struct HomeView: View {
             ScrollView(showsIndicators: false) {
                 /// `VStack` 是垂直布局容器。
                 /// 首页现在有 4 个主要区块，所以非常适合使用垂直堆叠来组织。
+                ///
+                /// 这里现在其实已经不止 4 个区块了：
+                /// - 自定义顶部栏
+                /// - 欢迎卡片
+                /// - 练习概览
+                /// - 快捷入口
+                /// - 学习进度
+                /// - 继续练习
+                ///
+                /// 但它们仍然都属于“从上到下的信息区块”，因此 `VStack` 仍然是最自然的容器。
+                ///
+                topBar
                 VStack(alignment: .leading, spacing: 20) {
                     welcomeCard
+                    practiceSummarySection
                     shortcutGrid
                     progressSection
                     continueSection
                 }
                 /// 给整页内容统一增加内边距，避免贴边。
                 .padding(20)
+                /// 紫色调试边框用于观察“整个首页内容栈”的实际边界。
+                /// 当你在调试滚动内容和外层安全区关系时，这一层最值得先看。
+                .debugBorder(.purple, lineWidth: 2)
             }
-            /// 导航标题会显示在页面顶部导航栏区域。
-            /// 这也是用户进入页面后理解当前位置的第一层提示。
-            .navigationTitle("学习首页")
+            /// 首页顶部已经改成自定义头部栏，因此隐藏系统导航栏。
+            /// 这样图标、应用名和功能按钮都由我们自己控制。
+            .toolbar(.hidden, for: .navigationBar)
+            /// `.task` 会在视图出现时触发异步或初始化任务。
+            /// 这里不需要用户手动点按钮，首页一出现就应该尝试把题库概览加载出来。
+            .task {
+                loadQuestions()
+            }
         }
     }
 }
 
 private extension HomeView {
+    /// 自定义顶部栏。
+    /// 这块替代系统导航栏，专门承载首页需要的品牌信息和快捷操作。
+    ///
+    /// 按你当前的要求，这里不放中间欢迎语，只采用：
+    /// - 左边：应用图标 + 应用名
+    /// - 右边：搜索、签到、更多功能
+    var topBar: some View {
+        HStack(alignment: .center, spacing: 16) {
+            HStack(spacing: 12) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.blue, Color.cyan],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+
+                    Image(systemName: "book.pages.fill")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(.white)
+                }
+                .frame(width: 44, height: 44)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("学练汇通")
+                        .font(.system(size: 24, weight: .bold, design: .rounded))
+
+                    Text("学习 · 练习 · 交流")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Spacer()
+
+            HStack(spacing: 10) {
+                topBarAction(icon: "magnifyingglass")
+                topBarAction(icon: "checkmark.seal.fill", accent: .orange)
+                topBarAction(icon: "slider.horizontal.3")
+            }
+        }
+        .debugBorder(.indigo, lineWidth: 2)
+    }
+
     /// 欢迎卡片承担两件事：
     /// 1. 告诉用户“你已进入个人学习空间”
     /// 2. 用几个快速数字展示学习概览
@@ -102,6 +183,40 @@ private extension HomeView {
             /// 这里使用圆角矩形，让卡片看起来更像常见的移动端信息卡片。
             in: RoundedRectangle(cornerRadius: 24, style: .continuous)
         )
+        .debugBorder(.orange, lineWidth: 2)
+    }
+
+    /// 首页中的练习概览区。
+    /// 原本“练习 tab”中的题库状态信息被迁移到这里，让首页同时承担学习总览和练习入口中心。
+    ///
+    /// 这个区块的产品作用是：
+    /// 1. 告诉用户当前题库是否已经准备好
+    /// 2. 告诉用户当前版本到底支持哪些题型
+    /// 3. 在出错时，第一时间给出反馈
+    var practiceSummarySection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            sectionTitle("练习中心")
+
+            /// `LabeledContent` 很适合这种“左标签、右内容”的信息展示。
+            /// 它比手写 `HStack + Spacer` 更语义化。
+            VStack(alignment: .leading, spacing: 10) {
+                LabeledContent("当前题数", value: "\(questions.count)")
+                LabeledContent("已支持题型", value: "单选题、判断题")
+
+                /// 当题库加载失败时，只在这里显示错误。
+                /// 这样页面其他区块不会被错误状态打乱。
+                if !questionLoadError.isEmpty {
+                    Text(questionLoadError)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(.red)
+                }
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        /// 蓝色调试边框用于观察“练习中心区块”本身的边界。
+        .debugBorder(.blue, lineWidth: 2)
     }
 
     /// 快捷入口区。
@@ -123,28 +238,13 @@ private extension HomeView {
                 /// `ForEach(shortcuts)` 表示根据数据数组动态生成多张入口卡片。
                 /// 这就是典型的数据驱动 UI：不是手写 4 张卡，而是让数据决定卡片数量和内容。
                 ForEach(shortcuts) { shortcut in
-                    VStack(alignment: .leading, spacing: 12) {
-                        /// `shortcut.symbolName` 使用的是 SF Symbols 名称。
-                        /// 这类系统图标很适合原型阶段快速建立统一视觉语言。
-                        Image(systemName: shortcut.symbolName)
-                            .font(.system(size: 22, weight: .semibold))
-                            .foregroundStyle(.blue)
-
-                        Text(shortcut.title)
-                            .font(.system(size: 18, weight: .semibold))
-
-                        Text(shortcut.subtitle)
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(16)
-                    /// `minHeight` 用来保证不同文案长度的卡片整体高度尽量一致。
-                    /// 这样网格排版看起来会更整齐。
-                    .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    shortcutDestinationView(for: shortcut)
                 }
             }
         }
+        /// 绿色调试边框用于观察“整个快捷入口区块”的边界，
+        /// 而不是某一张卡片自己的边界。
+        .debugBorder(.green, lineWidth: 2)
     }
 
     /// 学习进度区用于展示不同课程或章节的完成情况。
@@ -163,6 +263,8 @@ private extension HomeView {
                 progressRow(title: "数据结构", detail: "线性表 · 已完成 21/40 题", value: 0.52)
             }
         }
+        /// 黄色调试边框帮助你观察整个进度区是否和上下区块保持一致间距。
+        .debugBorder(.yellow, lineWidth: 2)
     }
 
     /// 继续练习区让用户快速回到上次中断的位置。
@@ -184,9 +286,11 @@ private extension HomeView {
 
                 /// 当前先做一个静态按钮占位。
                 /// 后面接练习详情页时，可以在这里导航到指定题目索引。
-                Button("继续答题") {
-                    /// 这里现在留空，表示“视觉和结构已经定好，但交互还没接业务”。
-                    /// 这是原型阶段很常见的做法。
+                NavigationLink("继续答题") {
+                    /// 当前先跳到练习配置页，目的是先把导航链路打通。
+                    /// 以后如果有“继续上次做到第 N 题”的真实能力，
+                    /// 这里可以改成直接跳到具体的练习会话页面。
+                    PracticeSetupView()
                 }
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.white)
@@ -200,6 +304,8 @@ private extension HomeView {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
+        /// 粉色调试边框用于观察“继续练习”这块卡片和其它模块之间的垂直关系。
+        .debugBorder(.pink, lineWidth: 2)
     }
 
     /// 小型统计胶囊卡。
@@ -221,6 +327,27 @@ private extension HomeView {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .background(Color.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        /// 红色调试边框针对的是每一个小统计胶囊卡。
+        /// 这样你可以单独看它们的实际占位，而不是只看欢迎卡片整体。
+        .debugBorder(.red, lineWidth: 2)
+    }
+
+    /// 顶部栏右侧的小按钮。
+    /// 当前先提供视觉与点击区域，后续可以分别接入搜索、签到和更多功能。
+    func topBarAction(icon: String, accent: Color = .blue) -> some View {
+        Button {
+        } label: {
+            ZStack {
+                Circle()
+                    .fill(accent.opacity(0.12))
+
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(accent)
+            }
+            .frame(width: 40, height: 40)
+        }
+        .buttonStyle(.plain)
     }
 
     /// 通用分区标题样式。
@@ -261,9 +388,86 @@ private extension HomeView {
         }
         .padding(16)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        /// 青色调试边框只包住单条进度行。
+        /// 当你觉得某一行高度不一致时，就可以直接看这一层。
+        .debugBorder(.teal, lineWidth: 2)
+    }
+
+    /// 根据入口目标生成对应导航。
+    /// 这样首页卡片既能保留数据驱动结构，又能导航到不同的二级页面。
+    ///
+    /// 这里使用 `@ViewBuilder` 的原因是：
+    /// 我们希望同一个函数里，根据不同的目标类型返回不同的 `NavigationLink`。
+    @ViewBuilder
+    func shortcutDestinationView(for shortcut: HomeShortcut) -> some View {
+        switch shortcut.destination {
+        case .practiceSetup:
+            /// 进入练习配置页。
+            NavigationLink {
+                PracticeSetupView()
+            } label: {
+                shortcutCard(for: shortcut)
+            }
+            .buttonStyle(.plain)
+        case .review:
+            /// 进入复习页。
+            NavigationLink {
+                ReviewView()
+            } label: {
+                shortcutCard(for: shortcut)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// 单张首页快捷卡片。
+    /// 这个函数只负责“卡片长什么样”，不负责“点击后去哪”。
+    /// 跳转逻辑放在 `shortcutDestinationView(for:)` 中，能让职责更清楚。
+    func shortcutCard(for shortcut: HomeShortcut) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            /// `shortcut.symbolName` 使用的是 SF Symbols 名称。
+            /// 这类系统图标很适合原型阶段快速建立统一视觉语言。
+            Image(systemName: shortcut.symbolName)
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(.blue)
+
+            Text(shortcut.title)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(.primary)
+
+            Text(shortcut.subtitle)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(.secondary)
+        }
+        .padding(16)
+        /// `minHeight` 用来保证不同文案长度的卡片整体高度尽量一致。
+        /// 这样网格排版看起来会更整齐。
+        .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        /// 棕色调试边框用于观察每一张快捷入口卡片自己的边界。
+        .debugBorder(.brown, lineWidth: 2)
+    }
+
+    /// 读取本地题库，供首页练习概览展示。
+    /// 这个方法通常会在首页首次出现时触发。
+    ///
+    /// 当前流程很简单：
+    /// 1. 先清空旧错误
+    /// 2. 调用题库服务读取本地 JSON
+    /// 3. 成功则写入 `questions`
+    /// 4. 失败则清空题目并记录错误提示
+    func loadQuestions() {
+        do {
+            questionLoadError = ""
+            questions = try questionBankService.loadQuestions()
+        } catch {
+            questions = []
+            questionLoadError = "题库加载失败：\(error.localizedDescription)"
+        }
     }
 }
 
 #Preview {
     HomeView(currentUser: LoginUser(token: "preview-token", userId: 1, nickname: "体验用户"))
+        .debugBorder(.red, lineWidth: 2)
 }

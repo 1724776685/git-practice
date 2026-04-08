@@ -70,7 +70,7 @@ private extension LoginView {
     /// 这类区域通常不放业务交互，只做品牌感和信息引导。
     var headerView: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("计算机做题助手")
+            Text("学练汇通")
                 .font(.system(size: 34, weight: .bold, design: .rounded))
                 .foregroundStyle(Color.primary)
                 .debugBorder(.red)
