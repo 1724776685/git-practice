@@ -1,0 +1,12 @@
+完美解决 git 报错 “fatal: unable to access ‘https://github.com/.../.git‘: Recv failure Connection was rese
+
+在使用 Git 进行代码管理的过程中，经常会遇到各种各样的问题，其中之一就是在执行 git clone 或 git pull 等操作时出现 “fatal: unable to access ‘https://github.com/…/.git’: Recv failure Connection was reset” 的报错。这个问题通常是由网络连接问题或代理设置不正确导致的。在我的个人使用经验中，我亲自尝试了两种方法，它们都能够有效地解决这个报错。
+
+方法一：取消代理设置
+这是最常见的解决方法之一，通过在终端执行以下命令，可以取消 Git 的代理设置：
+
+>git config -- global http.proxy http://127.0.0.1:7890
+>git config -- global https.proxy http://127.0.0.1:7890
+这样就可以清除 Git 的代理设置，让其直接连接网络进行操作。
+
+代理端口通过查看系统设置>网络和Internet>代理 中的手动设置代理查看端口号。

@@ -1,0 +1,55 @@
+[
+  {
+    "id": "q_1001",
+    "course": "计算机网络",
+    "chapter": "应用层",
+    "type": "single_choice",
+    "difficulty": 1,
+    "stem": "HTTP 默认端口是哪个？",
+    "content": {
+      "options": [
+        { "key": "A", "text": "21" },
+        { "key": "B", "text": "80" },
+        { "key": "C", "text": "443" },
+        { "key": "D", "text": "25" }
+      ]
+    },
+    "answer": {
+      "correct_keys": ["B"]
+    },
+    "explanation": "HTTP 默认端口通常是 80。"
+  },
+  {
+    "id": "q_1002",
+    "course": "计算机网络",
+    "chapter": "传输层",
+    "type": "true_false",
+    "difficulty": 1,
+    "stem": "UDP 是面向连接的协议。",
+    "content": {},
+    "answer": {
+      "correct": false
+    },
+    "explanation": "UDP 是无连接协议。"
+  },
+  {
+    "id": "q_1003",
+    "course": "操作系统",
+    "chapter": "进程管理",
+    "type": "single_choice",
+    "difficulty": 2,
+    "stem": "进程从运行态切换到阻塞态，最常见的原因是什么？",
+    "content": {
+      "options": [
+        { "key": "A", "text": "时间片用完" },
+        { "key": "B", "text": "等待 I/O 完成" },
+        { "key": "C", "text": "获得 CPU" },
+        { "key": "D", "text": "创建新进程" }
+      ]
+    },
+    "answer": {
+      "correct_keys": ["B"]
+    },
+    "explanation": "等待 I/O 等外部事件时，进程通常会进入阻塞态。"
+  }
+]
