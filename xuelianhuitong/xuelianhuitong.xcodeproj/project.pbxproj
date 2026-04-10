@@ -6,14 +6,103 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A663BE132F8968670021C26B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A663BE0B2F8968670021C26B /* Assets.xcassets */; };
+		A663BE142F8968670021C26B /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = A663BE0E2F8968670021C26B /* README.md */; };
+		A663BE272F8968670021C26B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A663BE0C2F8968670021C26B /* ContentView.swift */; };
+		A663BE282F8968670021C26B /* MyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A663BE0D2F8968670021C26B /* MyApp.swift */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
-		A6D78A1D2F867EB00009D69A /* xuelianhuitong.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = xuelianhuitong.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A663BE0B2F8968670021C26B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A663BE0C2F8968670021C26B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A663BE0D2F8968670021C26B /* MyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyApp.swift; sourceTree = "<group>"; };
+		A663BE0E2F8968670021C26B /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		A6D78A1D2F867EB00009D69A /* xuelianhuitong.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = xuelianhuitong.app; path = /Users/zhangxinlong/Desktop/xuelianhuitong/xuelianhuitong/build/Debug/xuelianhuitong.app; sourceTree = "<absolute>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A663BE672F8968E20021C26B /* Exceptions for "data" folder in "xuelianhuitong" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				question_answer.json,
+			);
+			target = A6D78A1C2F867EB00009D69A /* xuelianhuitong */;
+		};
+		A663BE682F8968E20021C26B /* Exceptions for "readme" folder in "xuelianhuitong" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				data_model.md,
+				git_action.md,
+				report_error,
+			);
+			target = A6D78A1C2F867EB00009D69A /* xuelianhuitong */;
+		};
+		A663BE692F8968E20021C26B /* Exceptions for "Services" folder in "xuelianhuitong" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				LoginService.swift,
+				QuestionBank/QuestionBankService.swift,
+			);
+			target = A6D78A1C2F867EB00009D69A /* xuelianhuitong */;
+		};
+		A663BE6A2F8968E20021C26B /* Exceptions for "Views" folder in "xuelianhuitong" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Auth/LoginView.swift,
+				Discover/demo.swift,
+				Discover/DiscoverView.swift,
+				Home/HomeView.swift,
+				Home/HomeViewOverlayVersion.swift,
+				Main/MainTabView.swift,
+				Main/MainTabViewCapsule.swift,
+				Practice/PracticeHubView.swift,
+				Practice/PracticeSetupView.swift,
+				Practice/Session/PracticeSessionView.swift,
+				Profile/ProfileView.swift,
+				Review/ReviewView.swift,
+				Shared/DebugBorder.swift,
+			);
+			target = A6D78A1C2F867EB00009D69A /* xuelianhuitong */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A6D78A1F2F867EB00009D69A /* xuelianhuitong */ = {
+		A663BE2A2F8968E20021C26B /* data */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = xuelianhuitong;
+			exceptions = (
+				A663BE672F8968E20021C26B /* Exceptions for "data" folder in "xuelianhuitong" target */,
+			);
+			path = data;
+			sourceTree = "<group>";
+		};
+		A663BE312F8968E20021C26B /* Models */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A663BE352F8968E20021C26B /* readme */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A663BE682F8968E20021C26B /* Exceptions for "readme" folder in "xuelianhuitong" target */,
+			);
+			path = readme;
+			sourceTree = "<group>";
+		};
+		A663BE392F8968E20021C26B /* Services */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A663BE692F8968E20021C26B /* Exceptions for "Services" folder in "xuelianhuitong" target */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		A663BE502F8968E20021C26B /* Views */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A663BE6A2F8968E20021C26B /* Exceptions for "Views" folder in "xuelianhuitong" target */,
+			);
+			path = Views;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -32,17 +121,16 @@
 		A6D78A142F867EB00009D69A = {
 			isa = PBXGroup;
 			children = (
-				A6D78A1F2F867EB00009D69A /* xuelianhuitong */,
-				A6D78A1E2F867EB00009D69A /* Products */,
+				A663BE2A2F8968E20021C26B /* data */,
+				A663BE312F8968E20021C26B /* Models */,
+				A663BE352F8968E20021C26B /* readme */,
+				A663BE392F8968E20021C26B /* Services */,
+				A663BE502F8968E20021C26B /* Views */,
+				A663BE0B2F8968670021C26B /* Assets.xcassets */,
+				A663BE0C2F8968670021C26B /* ContentView.swift */,
+				A663BE0D2F8968670021C26B /* MyApp.swift */,
+				A663BE0E2F8968670021C26B /* README.md */,
 			);
-			sourceTree = "<group>";
-		};
-		A6D78A1E2F867EB00009D69A /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				A6D78A1D2F867EB00009D69A /* xuelianhuitong.app */,
-			);
-			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -61,7 +149,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				A6D78A1F2F867EB00009D69A /* xuelianhuitong */,
+				A663BE312F8968E20021C26B /* Models */,
 			);
 			name = xuelianhuitong;
 			packageProductDependencies = (
@@ -95,7 +183,7 @@
 			mainGroup = A6D78A142F867EB00009D69A;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = A6D78A1E2F867EB00009D69A /* Products */;
+			productRefGroup = A6D78A142F867EB00009D69A;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -109,6 +197,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A663BE132F8968670021C26B /* Assets.xcassets in Resources */,
+				A663BE142F8968670021C26B /* README.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -119,6 +209,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A663BE272F8968670021C26B /* ContentView.swift in Sources */,
+				A663BE282F8968670021C26B /* MyApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
